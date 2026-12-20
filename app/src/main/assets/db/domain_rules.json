@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-19",
+  "ignoreRules": {
+    "hosts": [
+      "instagram.com",
+      "www.instagram.com",
+      "twitter.com",
+      "x.com",
+      "facebook.com",
+      "www.facebook.com",
+      "youtube.com",
+      "www.youtube.com",
+      "tiktok.com",
+      "www.tiktok.com"
+    ],
+    "pathPatterns": [
+      "follow",
+      "social",
+      "palette"
+    ],
+    "notes": "Panchroma等のスプール面に印字されたSNS・色見本案内QRを除外候補にするための初期ルール"
+  },
+  "rules": [
+    {
+      "host": "prusament.com",
+      "brand": "Prusament",
+      "pathRegex": "^/spool/(?<spoolId>\\d+)/(?<hash>[a-z0-9]+)/?$",
+      "htmlSelectors": {
+        "title": "meta[property=og:title]",
+        "nozzleTempRegex": "Nozzle\\s*temp(?:erature)?[^0-9]*(\\d{3})\\s*[-–~]\\s*(\\d{3})\\s*°?C",
+        "bedTempRegex": "(?:Heatbed|Bed)\\s*temp(?:erature)?[^0-9]*(\\d{2,3})\\s*[-–~]\\s*(\\d{2,3})\\s*°?C"
+      },
+      "useJsonLd": true,
+      "colorAliases": {
+        "jet-black": "#1A1A1A",
+        "prusa-orange": "#F26522",
+        "prusa-galaxy-black": "#2B2D30"
+      },
+      "materialAliases": {
+        "pc-blend": "PC",
+        "petg": "PETG",
+        "asa": "ASA",
+        "pla": "PLA"
+      },
+      "defaultWeightGrams": 1000,
+      "sampleUrl": "https://prusament.com/spool/5023/2c10ff8",
+      "updatedAt": "2026-12-19"
+    }
+  ]
+}

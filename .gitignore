@@ -1,0 +1,24 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+app/build/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Local machine configuration (never commit)
+local.properties
+
+# Android Studio / IntelliJ personal state
+.idea/
+*.iml
+.DS_Store
+
+# Signing keys (never commit!)
+*.jks
+*.keystore
+
+# Personal spool thumbnails / runtime cache
+thumbs/
