@@ -99,6 +99,7 @@ fun MainScreen(
     writerPrefs: WriterPrefsState,
     writeDialog: WriteDialogState?,
     onNavigate: (AppScreen) -> Unit,
+    onBack: () -> Unit,
     onScanModeChange: (ScanMode) -> Unit,
     onSelectProfile: (FilamentProfile) -> Unit,
     onProfileChange: (FilamentProfile) -> Unit,
@@ -122,10 +123,7 @@ fun MainScreen(
             showSettings -> showSettings = false
             activeInfoReadiness != null -> activeInfoReadiness = null
             writeDialog != null -> onCancelWrite()
-            currentScreen == AppScreen.EDIT -> {
-                if (profile != null) onNavigate(AppScreen.VIEW) else onNavigate(AppScreen.HOME)
-            }
-            currentScreen != AppScreen.HOME -> onNavigate(AppScreen.HOME)
+            currentScreen != AppScreen.HOME -> onBack()
             else -> {
                 val now = System.currentTimeMillis()
                 if (now - lastBackPressMs < 2000L) {
@@ -157,12 +155,7 @@ fun MainScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (currentScreen != AppScreen.HOME) {
-                        TextButton(
-                            onClick = {
-                                if (currentScreen == AppScreen.EDIT && profile != null) onNavigate(AppScreen.VIEW)
-                                else onNavigate(AppScreen.HOME)
-                            }
-                        ) {
+                        TextButton(onClick = onBack) {
                             Text("← 戻る")
                         }
                     }
@@ -230,7 +223,7 @@ fun MainScreen(
                             profile = profile,
                             highlightedKeys = highlightedKeys,
                             onProfileChange = onProfileChange,
-                            onCancel = { onNavigate(AppScreen.VIEW) },
+                            onCancel = onBack,
                             onConfirm = { updated -> onConfirmEdit(updated) }
                         )
                     }

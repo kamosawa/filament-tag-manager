@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     private lateinit var prefs: AppPrefs
 
     private var currentScreen by mutableStateOf(AppScreen.HOME)
+    private var backStack by mutableStateOf<List<AppScreen>>(emptyList())
     private var statusMessage by mutableStateOf("")
     private var currentProfile by mutableStateOf<FilamentProfile?>(null)
     private var libraryProfiles by mutableStateOf<List<FilamentProfile>>(emptyList())
@@ -70,8 +71,16 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                     writerPrefs = writerPrefs,
                     writeDialog = writeDialog,
                     onNavigate = { screen ->
-                        currentScreen = screen
+                        if (screen == AppScreen.HOME) {
+                            backStack = emptyList()
+                            currentScreen = AppScreen.HOME
+                        } else {
+                            navigateTo(screen)
+                        }
                         if (screen != AppScreen.EDIT) highlightedKeys = emptySet()
+                    },
+                    onBack = {
+                        navigateBack()
                     },
                     onScanModeChange = { mode ->
                         scanMode = mode
@@ -81,7 +90,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                         currentProfile = selected
                         highlightedKeys = emptySet()
                         statusMessage = "読み込み：${selected.brand} (${selected.sourceRef ?: selected.sourceFormat.label})"
-                        currentScreen = AppScreen.VIEW
+                        navigateTo(AppScreen.VIEW)
                     },
                     onProfileChange = { currentProfile = it },
                     onStartManual = {
@@ -103,14 +112,14 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                         )
                         highlightedKeys = emptySet()
                         statusMessage = "手動入力モードです。素材を選ぶと温度候補が自動入力されます。"
-                        currentScreen = AppScreen.EDIT
+                        navigateTo(AppScreen.EDIT)
                     },
                     onStartAutoFill = {
                         val active = currentProfile ?: return@MainScreen
                         val (filled, keys) = WriteReadinessEvaluator.applyAutoFill(active)
                         currentProfile = filled
                         highlightedKeys = keys
-                        currentScreen = AppScreen.EDIT
+                        navigateTo(AppScreen.EDIT)
                     },
                     onConfirmEdit = { edited ->
                         val updatedSources = edited.fieldSources.toMutableMap()
@@ -136,6 +145,9 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                         }
                         currentProfile = edited.copy(fieldSources = updatedSources)
                         highlightedKeys = emptySet()
+                        if (backStack.lastOrNull() == AppScreen.VIEW) {
+                            backStack = backStack.dropLast(1)
+                        }
                         currentScreen = AppScreen.VIEW
                     },
                     onWriterPrefsChange = { next ->
@@ -233,11 +245,28 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                 vibrateShort()
                 currentProfile = profile
                 highlightedKeys = emptySet()
-                currentScreen = AppScreen.VIEW
+                navigateTo(AppScreen.VIEW)
                 statusMessage = "読み取り成功：${profile.sourceFormat.label} (${profile.material} ${profile.colorHex()})"
             }.onFailure { err ->
                 statusMessage = "エラー: ${err.message}"
             }
+        }
+    }
+
+    private fun navigateTo(screen: AppScreen) {
+        if (currentScreen == screen) return
+        backStack = backStack + currentScreen
+        currentScreen = screen
+    }
+
+    private fun navigateBack() {
+        val previous = backStack.lastOrNull()
+        if (previous != null) {
+            backStack = backStack.dropLast(1)
+            if (currentScreen == AppScreen.EDIT) highlightedKeys = emptySet()
+            currentScreen = previous
+        } else {
+            currentScreen = AppScreen.HOME
         }
     }
 
