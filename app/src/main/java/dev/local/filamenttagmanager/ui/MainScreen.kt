@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.dp
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
+import dev.local.filamenttagmanager.data.QrResolveResult
+import dev.local.filamenttagmanager.data.QrResolver
 import dev.local.filamenttagmanager.data.ScanMode
 import dev.local.filamenttagmanager.model.ColorByteOrder
 import dev.local.filamenttagmanager.model.FieldSource
@@ -95,12 +97,15 @@ fun MainScreen(
     profile: FilamentProfile?,
     libraryProfiles: List<FilamentProfile>,
     scanMode: ScanMode,
+    qrResolver: QrResolver,
     highlightedKeys: Set<String>,
     writerPrefs: WriterPrefsState,
     writeDialog: WriteDialogState?,
     onNavigate: (AppScreen) -> Unit,
     onBack: () -> Unit,
     onScanModeChange: (ScanMode) -> Unit,
+    onSingleQrDetected: (QrResolveResult) -> Unit,
+    onSelectBatchProfile: (FilamentProfile, String) -> Unit,
     onSelectProfile: (FilamentProfile) -> Unit,
     onProfileChange: (FilamentProfile) -> Unit,
     onStartManual: () -> Unit,
@@ -162,7 +167,7 @@ fun MainScreen(
                     Column {
                         Text(
                             text = when (currentScreen) {
-                                AppScreen.HOME -> "Filament Converter"
+                                AppScreen.HOME -> "Filament Tag Manager"
                                 AppScreen.SCAN -> "QR／バーコード読取"
                                 AppScreen.LIBRARY -> "保存済み・履歴"
                                 AppScreen.VIEW -> "確認・書込み"
@@ -193,9 +198,12 @@ fun MainScreen(
                     onStartManual = onStartManual
                 )
 
-                AppScreen.SCAN -> ScanPlaceholderView(
+                AppScreen.SCAN -> QrScannerScreen(
                     scanMode = scanMode,
+                    qrResolver = qrResolver,
                     onScanModeChange = onScanModeChange,
+                    onSingleDetected = onSingleQrDetected,
+                    onSelectBatchProfile = onSelectBatchProfile,
                     onOpenLibrary = { onNavigate(AppScreen.LIBRARY) }
                 )
 
@@ -900,7 +908,7 @@ private fun PrefSwitchRow(label: String, checked: Boolean, onChange: (Boolean) -
 }
 
 @Composable
-private fun StatusBanner(text: String, isError: Boolean) {
+internal fun StatusBanner(text: String, isError: Boolean) {
     val bg = if (isError) Color(0xFFFEE2E2) else Color(0xFFEFF6FF)
     val fg = if (isError) Color(0xFF991B1B) else Color(0xFF1E3A8A)
     Box(

@@ -14,7 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.local.filamenttagmanager.data.AppPrefs
-import dev.local.filamenttagmanager.data.QrCacheLoader
+import dev.local.filamenttagmanager.data.QrResolveResult
+import dev.local.filamenttagmanager.data.QrResolver
 import dev.local.filamenttagmanager.data.ScanMode
 import dev.local.filamenttagmanager.model.FieldSource
 import dev.local.filamenttagmanager.model.FilamentProfile
@@ -31,6 +32,7 @@ import dev.local.filamenttagmanager.ui.WriterPrefsState
 class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     private var nfcAdapter: NfcAdapter? = null
     private lateinit var prefs: AppPrefs
+    private lateinit var qrResolver: QrResolver
 
     private var currentScreen by mutableStateOf(AppScreen.HOME)
     private var backStack by mutableStateOf<List<AppScreen>>(emptyList())
@@ -55,7 +57,8 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             simulateNoNfcV = prefs.simulateNoNfcV,
             colorByteOrder = prefs.colorByteOrder
         )
-        libraryProfiles = QrCacheLoader.loadSeedProfiles(this)
+        qrResolver = QrResolver(this)
+        libraryProfiles = qrResolver.loadAllProfiles()
 
         setContent {
             MaterialTheme {
@@ -67,6 +70,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                     profile = currentProfile,
                     libraryProfiles = libraryProfiles,
                     scanMode = scanMode,
+                    qrResolver = qrResolver,
                     highlightedKeys = highlightedKeys,
                     writerPrefs = writerPrefs,
                     writeDialog = writeDialog,
@@ -85,6 +89,33 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                     onScanModeChange = { mode ->
                         scanMode = mode
                         prefs.lastScanMode = mode
+                    },
+                    onSingleQrDetected = { result ->
+                        vibrateShort()
+                        when (result) {
+                            is QrResolveResult.Matched -> {
+                                currentProfile = result.profile
+                                highlightedKeys = emptySet()
+                                statusMessage = "${result.matchLevel}一致：${result.profile.brand} (${result.rawCode})"
+                                navigateTo(AppScreen.VIEW)
+                            }
+                            is QrResolveResult.Unknown -> {
+                                currentProfile = result.profile
+                                highlightedKeys = emptySet()
+                                statusMessage = "未登録コード：${result.rawCode}（編集して確定すると次回から自動一致）"
+                                navigateTo(AppScreen.EDIT)
+                            }
+                            is QrResolveResult.Ignored -> {
+                                statusMessage = "ノイズQRを除外：${result.reason}"
+                            }
+                        }
+                    },
+                    onSelectBatchProfile = { selected, badge ->
+                        currentProfile = selected
+                        highlightedKeys = emptySet()
+                        statusMessage = "$badge：${selected.brand} (${selected.sourceRef ?: ""})"
+                        if (selected.isMaterialMissing()) navigateTo(AppScreen.EDIT)
+                        else navigateTo(AppScreen.VIEW)
                     },
                     onSelectProfile = { selected ->
                         currentProfile = selected
@@ -143,7 +174,13 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                             updatedSources[FilamentProfile.KEY_MATERIAL] =
                                 updatedSources[FilamentProfile.KEY_MATERIAL] ?: FieldSource.USER_EDITED
                         }
-                        currentProfile = edited.copy(fieldSources = updatedSources)
+                        val confirmed = edited.copy(fieldSources = updatedSources)
+                        if (confirmed.sourceFormat == TagFormat.QR_CODE || confirmed.sourceFormat == TagFormat.BARCODE) {
+                            if (qrResolver.saveOrUpdateEntry(confirmed)) {
+                                libraryProfiles = qrResolver.loadAllProfiles()
+                            }
+                        }
+                        currentProfile = confirmed
                         highlightedKeys = emptySet()
                         if (backStack.lastOrNull() == AppScreen.VIEW) {
                             backStack = backStack.dropLast(1)
