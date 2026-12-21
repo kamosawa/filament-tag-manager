@@ -160,7 +160,7 @@ object MaterialNormalizer {
         ),
         MaterialGroup(
             title = "サポート・特殊・フィラー",
-            items = listOf("PVA", "BVOH", "HIPS", "TPE", "Wood", "Metal")
+            items = listOf("CoPE", "CPE", "PVA", "BVOH", "HIPS", "TPE", "Wood", "Metal")
         )
     )
 
@@ -192,6 +192,8 @@ object MaterialNormalizer {
         "PEKK" to Defaults(350, 390, 120, 150, 1.27, "AHPEKK-101"),
         "PEI" to Defaults(350, 380, 120, 160, 1.27, "AHPEI-101"),
         // Support / Specialty
+        "COPE" to Defaults(190, 230, 25, 60, 1.30, "AHCOPE-101"),
+        "CPE" to Defaults(240, 270, 70, 90, 1.25, "AHCPE-101"),
         "PVA" to Defaults(190, 215, 45, 60, 1.23, "AHPVLB-101"),
         "BVOH" to Defaults(190, 220, 45, 60, 1.14, "AHBVOH-101"),
         "HIPS" to Defaults(230, 250, 90, 110, 1.04, "AHHILB-101"),
@@ -203,6 +205,7 @@ object MaterialNormalizer {
     fun normalize(raw: String): String {
         val trimmed = raw.trim()
         val upper = trimmed.uppercase()
+        if (upper == "COPE") return "CoPE"
         if (defaultsMap.containsKey(upper)) return upper
         return when {
             upper.startsWith("PLA") && upper.contains("CF") -> "PLA-CF"
@@ -224,6 +227,8 @@ object MaterialNormalizer {
             upper.startsWith("PA") -> "PA"
             upper.startsWith("PC") && upper.contains("CF") -> "PC-CF"
             upper.startsWith("PC") -> "PC"
+            upper.contains("COPE") -> "CoPE"
+            upper.contains("CPE") -> "CPE"
             upper.startsWith("PVA") -> "PVA"
             upper.startsWith("BVOH") -> "BVOH"
             upper.startsWith("HIPS") -> "HIPS"

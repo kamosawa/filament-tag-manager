@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-21",
   "entries": {
     "https://prusament.com/spool/5023/2c10ff8": {
       "brand": "Prusament",
@@ -15,7 +15,9 @@
       "bedTempMaxC": 120,
       "weightGrams": 1000,
       "sku": "PRM-PCB-JET-1000",
-      "aliases": ["8594173675322"],
+      "aliases": [
+        "8594173675322"
+      ],
       "needsReview": false,
       "notes": "ラベル印字確認済み（1019g + spool）",
       "updatedAt": "2026-12-19"
@@ -112,7 +114,9 @@
       "bedTempMinC": 45,
       "bedTempMaxC": 60,
       "weightGrams": 1000,
-      "aliases": ["0840249101607"],
+      "aliases": [
+        "0840249101607"
+      ],
       "needsReview": true,
       "notes": "EAN-13。ノズル温度(190-270°C)・1KGはラベル印字済み。ブランド名・色HEX・ベッド温度は要確認",
       "updatedAt": "2026-12-19"
@@ -129,7 +133,9 @@
       "bedTempMinC": 45,
       "bedTempMaxC": 60,
       "weightGrams": 1000,
-      "aliases": ["6922572201606"],
+      "aliases": [
+        "6922572201606"
+      ],
       "needsReview": true,
       "notes": "UPC（EAN-13表記）。ePLA-LW Naturalと同一スプール",
       "updatedAt": "2026-12-19"
@@ -165,6 +171,22 @@
       "needsReview": true,
       "notes": "Amazon FNSKU。ラベル印字は '3...LBS)' で途中切れのため重量要確認。温度はTPU一般値",
       "updatedAt": "2026-12-19"
+    },
+    "https://app.polymaker.com/?c=00C0C6&m=npg1q9exq47wqtzxm2v9uoei%2Cqerhffhscokyws5kxmrd95lg": {
+      "brand": "Polymaker",
+      "material": "CoPE",
+      "materialDetail": "Panchroma CoPE",
+      "colorHex": "#00C0C6",
+      "colorName": "Cyan",
+      "diameterMm": 1.75,
+      "nozzleTempMinC": 190,
+      "nozzleTempMaxC": 230,
+      "bedTempMinC": 25,
+      "bedTempMaxC": 60,
+      "weightGrams": 1000,
+      "needsReview": false,
+      "notes": "URLのc=00C0C6から色抽出。温度はPolymaker Panchroma CoPE TDS基準（190-230°C / 25-60°C, 密度1.30 g/cm³）",
+      "updatedAt": "2026-12-21"
     }
   }
 }

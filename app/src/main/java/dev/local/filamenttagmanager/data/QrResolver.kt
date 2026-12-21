@@ -36,6 +36,8 @@ data class DomainRule(
     val host: String,
     val brand: String,
     val pathRegex: Regex?,
+    val colorQueryParam: String? = null,
+    val materialIdQueryParam: String? = null,
     val defaultWeightGrams: Int
 )
 
@@ -125,9 +127,15 @@ class QrResolver(private val context: Context) {
                     (r.pathRegex == null || r.pathRegex.containsMatchIn(path))
             }
             if (rule != null) {
+                val rawColor = rule.colorQueryParam?.let { uri?.getQueryParameter(it) }
+                val parsedColor = rawColor?.let { parseColorHex(it) }
+                val rawMatIds = rule.materialIdQueryParam?.let { uri?.getQueryParameter(it) }?.trim()
+                val extensions = buildMap {
+                    if (!rawMatIds.isNullOrEmpty()) put("urlMaterialIds", rawMatIds)
+                }
                 val sources = mapOf(
                     FilamentProfile.KEY_MATERIAL to FieldSource.MISSING,
-                    FilamentProfile.KEY_COLOR to FieldSource.MISSING,
+                    FilamentProfile.KEY_COLOR to if (parsedColor != null) FieldSource.QR_WEB_OR_RULE else FieldSource.MISSING,
                     FilamentProfile.KEY_DIAMETER to FieldSource.DEFAULT_GUESSED,
                     FilamentProfile.KEY_NOZZLE_MIN to FieldSource.MISSING,
                     FilamentProfile.KEY_NOZZLE_MAX to FieldSource.MISSING,
@@ -135,15 +143,22 @@ class QrResolver(private val context: Context) {
                     FilamentProfile.KEY_BED_MAX to FieldSource.MISSING,
                     FilamentProfile.KEY_WEIGHT to FieldSource.QR_WEB_OR_RULE
                 )
+                val extractedNote = buildString {
+                    append("L2ドメインルール（${rule.host}）に一致。")
+                    if (parsedColor != null) append(" 色 #${rawColor?.removePrefix("#")?.uppercase()} を自動抽出。")
+                    if (!rawMatIds.isNullOrEmpty()) append(" 内部ID: $rawMatIds。")
+                    append(" 素材と温度を確認・確定すると次回から自動ヒットします。")
+                }
                 val profile = FilamentProfile(
                     sourceFormat = TagFormat.QR_CODE,
                     sourceRef = raw,
                     brand = rule.brand,
                     dataUrl = raw,
                     weightGrams = rule.defaultWeightGrams,
-                    colorArgb = 0xFFCCCCCC.toInt(),
+                    colorArgb = parsedColor ?: 0xFFCCCCCC.toInt(),
+                    extraExtensions = extensions,
                     fieldSources = sources,
-                    warnings = listOf("L2ドメインルール（${rule.host}）に一致。オフラインのため素材・色・温度を確認してください。")
+                    warnings = listOf(extractedNote)
                 )
                 return QrResolveResult.Matched(
                     rawCode = raw,
@@ -307,6 +322,8 @@ class QrResolver(private val context: Context) {
                             host = host,
                             brand = obj.optString("brand", host),
                             pathRegex = regex,
+                            colorQueryParam = obj.optString("colorQueryParam", "").ifBlank { null },
+                            materialIdQueryParam = obj.optString("materialIdQueryParam", "").ifBlank { null },
                             defaultWeightGrams = obj.optInt("defaultWeightGrams", 1000)
                         )
                     )

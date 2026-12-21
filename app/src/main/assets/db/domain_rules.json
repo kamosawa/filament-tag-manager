@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-21",
   "ignoreRules": {
     "hosts": [
       "instagram.com",
@@ -46,6 +46,17 @@
       "defaultWeightGrams": 1000,
       "sampleUrl": "https://prusament.com/spool/5023/2c10ff8",
       "updatedAt": "2026-12-19"
+    },
+    {
+      "host": "app.polymaker.com",
+      "brand": "Polymaker",
+      "pathRegex": "^/?$",
+      "colorQueryParam": "c",
+      "materialIdQueryParam": "m",
+      "defaultWeightGrams": 1000,
+      "sampleUrl": "https://app.polymaker.com/?c=00C0C6&m=npg1q9exq47wqtzxm2v9uoei%2Cqerhffhscokyws5kxmrd95lg",
+      "notes": "cパラメータは6桁HEX色コード、mパラメータはカンマ区切りの内部マテリアルID（オフライン抽出対応）",
+      "updatedAt": "2026-12-21"
     }
   ]
 }
